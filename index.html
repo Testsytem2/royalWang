@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>กรมวัง สำนักพระราชวัง — Royal Palace Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Maitree:wght@400;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="imperial-trim"></div>
+
+  <div class="sync-strip">
+    <div class="sync-status-wrap">
+      <span class="sync-dot" id="syncDot"></span>
+      <span id="syncStatusText">โหมดฐานข้อมูลในเครื่อง (Local Storage) — พร้อมใช้งานทันที</span>
+    </div>
+    <div id="headerDateDisplay" style="color: var(--gold-bright); font-weight: 500;"></div>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-box" onclick="navigateTo('home')">
+        <img src="assets/palace-emblem.jpg" alt="ตรากรมวัง" class="brand-emblem">
+        <div class="brand-text">
+          <h1 id="brandTitleEn">ROYAL PALACE</h1>
+          <div class="brand-th" id="brandTitleTh">ระบบบริหารสำนักพระราชวัง</div>
+          <div class="brand-sub" id="brandSub">ราชสำนักมั่นคง บริหารเป็นระบบ ใต้พระบารมี</div>
+        </div>
+      </div>
+
+      <nav class="main-nav" id="mainNav">
+        <button class="nav-btn active" data-page="home" onclick="navigateTo('home')">
+          <i class="fas fa-landmark"></i><span>หน้าหลัก</span>
+        </button>
+        <button class="nav-btn" data-page="petition" onclick="navigateTo('petition')">
+          <i class="fas fa-scroll"></i><span>ยื่นฎีกา</span>
+        </button>
+        <button class="nav-btn" data-page="edicts" onclick="navigateTo('edicts')">
+          <i class="fas fa-file-signature"></i><span>ราชโองการ</span>
+        </button>
+        <button class="nav-btn" data-page="recruitment" onclick="navigateTo('recruitment')">
+          <i class="fas fa-user-plus"></i><span>รับสมัคร</span>
+        </button>
+        <button class="nav-btn" data-page="personnel" onclick="navigateTo('personnel')">
+          <i class="fas fa-users"></i><span>ทะเบียนบุคลากร</span>
+        </button>
+        <button class="nav-btn" data-page="venues" onclick="navigateTo('venues')">
+          <i class="fas fa-torii-gate"></i><span>ขอใช้สถานที่</span>
+        </button>
+
+        <div class="nav-dropdown">
+          <button class="nav-btn" id="divisionsDropdownBtn" data-page="divisions" onclick="toggleDivisionsMenu(event)">
+            <i class="fas fa-sitemap"></i><span>หมวดงาน <i class="fas fa-caret-down" style="font-size:0.75rem;"></i></span>
+          </button>
+          <div class="dropdown-panel" id="divisionsDropdownPanel">
+            <button class="dropdown-link" onclick="navigateTo('divisions')"><i class="fas fa-chess-rook"></i> หน่วยงานและหมวดงานหลัก</button>
+            <button class="dropdown-link" onclick="navigateTo('treasury')"><i class="fas fa-coins"></i> ตรวจสอบพระคลังข้างที่</button>
+            <button class="dropdown-link" onclick="navigateTo('resignation')"><i class="fas fa-door-open"></i> แจ้งลาออก / พ้นหน้าที่</button>
+            <button class="dropdown-link" onclick="navigateTo('calendar')"><i class="fas fa-calendar-alt"></i> ปฏิทินพระราชพิธี</button>
+            <button class="dropdown-link" onclick="navigateTo('reports')"><i class="fas fa-chart-line"></i> รายงานและสถิติ</button>
+          </div>
+        </div>
+
+        <button class="nav-btn" data-page="announcements" onclick="navigateTo('edicts', 'ประกาศ')">
+          <i class="fas fa-bullhorn"></i><span>ประกาศ</span>
+        </button>
+        <button class="nav-btn admin-nav-btn" data-page="admin" onclick="navigateTo('admin')">
+          <i class="fas fa-cog"></i><span>จัดการระบบ</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="btn btn-gold btn-sm" id="headerLoginBtn" onclick="openLoginModal()">
+          <i class="fas fa-right-to-bracket"></i> <span>เข้าสู่ระบบ</span>
+        </button>
+        <button class="profile-pill" id="headerProfilePill" style="display:none;" onclick="openProfileModal()" title="ข้อมูลผู้ใช้งานที่เข้าสู่ระบบ">
+          <div class="profile-avatar" id="headerAvatar">ผ</div>
+          <div class="profile-meta">
+            <div class="profile-name" id="headerUserGreeting"></div>
+            <div class="profile-role" id="headerUserRole"></div>
+          </div>
+          <i class="fas fa-chevron-down" style="font-size:0.7rem; color:var(--gold-main);"></i>
+        </button>
+        <button class="mobile-menu-toggle" onclick="toggleMobileNav()" aria-label="เปิดเมนู">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrapper">
+    <!-- ==================== 1. HOME DASHBOARD ==================== -->
+    <section id="page-home" class="page-section active-page">
+      <div class="home-hero">
+        <div class="home-hero-inner">
+          <div class="hero-quote" id="heroQuoteText">“เพื่อความสงบเรียบร้อยแห่งราชสำนัก<br>และความสุขของราษฎร”</div>
+          <div class="hero-quote-sub">
+            <i class="fas fa-crown"></i>
+            <span id="heroSubText">ยินดีต้อนรับสู่ระบบบริหารงานกรมวัง สำนักพระราชวัง</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-container">
+        <!-- Left Sidebar -->
+        <aside class="dashboard-left">
+          <div class="imperial-panel">
+            <h3 class="panel-heading"><i class="fas fa-chart-pie"></i> ภาพรวมราชการ</h3>
+            <div class="kpi-grid-2x2" id="homeKpiGrid"></div>
+          </div>
+
+          <div class="imperial-panel">
+            <h3 class="panel-heading"><i class="fas fa-building-columns"></i> <span id="homeOrgSectionTitle">หน่วยงานภายในกรมวัง</span></h3>
+            <div class="org-box">
+              <img src="assets/palace-emblem.jpg" alt="ตรากรมวัง" class="org-emblem">
+              <div>
+                <span class="org-title-pill" id="homeOrgTitlePill">กรมวัง</span>
+                <ul class="org-leaders" id="homeLeadershipList"></ul>
+              </div>
+            </div>
+            <div class="divisions-divider" id="homeDivisionsDivider">— 4 หมวดงานหลัก —</div>
+            <div class="divisions-mini-grid" id="homeDivisionsMini"></div>
+          </div>
+        </aside>
+
+        <!-- Center Content -->
+        <div class="dashboard-center">
+          <div class="featured-edict-card" id="homeFeaturedEdict"></div>
+
+          <div class="imperial-panel" style="margin-top: 1.1rem;">
+            <h3 class="panel-heading"><i class="fas fa-th-large"></i> เมนูหลักสำหรับสมาชิก</h3>
+            <div class="member-menu-grid">
+              <button class="member-tile" onclick="navigateTo('petition')">
+                <div class="member-tile-icon"><i class="fas fa-scroll"></i></div>
+                <div class="member-tile-title">ห้องยื่นฎีกาถวาย<br>ฮ่องเต้และฮองเฮา</div>
+              </button>
+              <button class="member-tile" onclick="navigateTo('recruitment')">
+                <div class="member-tile-icon"><i class="fas fa-user-plus"></i></div>
+                <div class="member-tile-title">เปิดรับสมัคร<br>บุคลากร</div>
+              </button>
+              <button class="member-tile" onclick="navigateTo('venues')">
+                <div class="member-tile-icon"><i class="fas fa-torii-gate"></i></div>
+                <div class="member-tile-title">ห้องขอใช้สถานที่<br>ราชสำนัก</div>
+              </button>
+              <button class="member-tile" onclick="navigateTo('treasury')">
+                <div class="member-tile-icon"><i class="fas fa-coins"></i></div>
+                <div class="member-tile-title">ตรวจสอบรายจ่าย<br>พระคลังข้างที่</div>
+              </button>
+              <button class="member-tile" onclick="navigateTo('personnel')">
+                <div class="member-tile-icon"><i class="fas fa-users"></i></div>
+                <div class="member-tile-title">ตรวจสอบทะเบียน<br>บุคลากร</div>
+              </button>
+              <button class="member-tile" onclick="navigateTo('resignation')">
+                <div class="member-tile-icon"><i class="fas fa-door-open"></i></div>
+                <div class="member-tile-title">แจ้งลาออก<br>และพ้นจากตำแหน่ง</div>
+              </button>
+              <button class="member-tile" onclick="navigateTo('edicts')">
+                <div class="member-tile-icon"><i class="fas fa-bullhorn"></i></div>
+                <div class="member-tile-title">ราชโองการและประกาศ</div>
+              </button>
+              <button class="member-tile" onclick="navigateTo('calendar')">
+                <div class="member-tile-icon"><i class="fas fa-calendar-check"></i></div>
+                <div class="member-tile-title">ปฏิทินพระราชพิธี</div>
+              </button>
+              <button class="member-tile" onclick="navigateTo('reports')">
+                <div class="member-tile-icon"><i class="fas fa-chart-line"></i></div>
+                <div class="member-tile-title">รายงานและสถิติ</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="imperial-panel" style="margin-top: 1.1rem;">
+            <h3 class="panel-heading panel-heading-between">
+              <span><i class="fas fa-route"></i> สถานะการดำเนินงานล่าสุด</span>
+              <button class="link-more" onclick="openTrackingLookupModal()">ดูทั้งหมด &raquo;</button>
+            </h3>
+            <div class="tracker-controls">
+              <select id="homeTrackerSelect" class="form-control form-control-dark" style="flex:1; min-width: 220px;" onchange="renderHomeTracker()"></select>
+              <input type="text" id="homeTrackerCodeInput" class="form-control form-control-dark" style="max-width: 190px;" placeholder="ค้นหาเลขคำร้อง (เช่น PT-101)">
+              <button class="btn btn-gold btn-sm" onclick="lookupTrackingCode()"><i class="fas fa-search"></i> ตรวจสอบ</button>
+            </div>
+            <div id="homeTrackerRender"></div>
+          </div>
+        </div>
+
+        <!-- Right Sidebar -->
+        <aside class="dashboard-right">
+          <div class="parchment-panel">
+            <h3 class="parchment-heading">
+              <span><i class="fas fa-newspaper"></i> ข่าวสารล่าสุด</span>
+              <button class="link-more" style="color: var(--crimson-main);" onclick="navigateTo('edicts')">ดูทั้งหมด &raquo;</button>
+            </h3>
+            <div class="news-list" id="homeNewsList"></div>
+          </div>
+
+          <div class="parchment-panel">
+            <h3 class="parchment-heading">
+              <span><i class="fas fa-calendar-days"></i> ปฏิทินกิจกรรม</span>
+              <button class="link-more" style="color: var(--crimson-main);" onclick="navigateTo('calendar')">ดูทั้งหมด &raquo;</button>
+            </h3>
+            <div id="homeCalendarBox"></div>
+          </div>
+
+          <div class="imperial-panel quote-box" id="sidebarQuoteBox">
+            “ภายใต้ร่มพระบารมี<br>ราชสำนักจึงเจริญรุ่งเรือง”
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 2. PETITION (ยื่นฎีกาถวาย) ==================== -->
+    <section id="page-petition" class="page-section">
+      <div class="subpage-hero">
+        <div class="subpage-hero-content">
+          <h2>ยื่นฎีกาถวาย</h2>
+          <p>กรอกข้อมูลและยื่นเรื่องถึงองค์ฮ่องเต้และฮองเฮา</p>
+        </div>
+      </div>
+      <div class="page-container">
+        <div class="split-grid">
+          <div class="parchment-panel">
+            <h3 class="parchment-heading"><i class="fas fa-feather-alt"></i> แบบฟอร์มยื่นฎีกาถวาย</h3>
+            <form id="petitionForm" onsubmit="submitPetition(event)">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label">เรื่องที่ยื่นฎีกา <span class="req">*</span></label>
+                  <select id="petCategory" class="form-control" required>
+                    <option value="">กรุณาเลือกประเภท</option>
+                    <option value="เรื่องราชการทั่วไป">เรื่องราชการทั่วไป</option>
+                    <option value="เรื่องบุคลากร">เรื่องบุคลากร</option>
+                    <option value="เรื่องงบประมาณ">เรื่องงบประมาณ</option>
+                    <option value="เรื่องสถานที่และสิ่งปลูกสร้าง">เรื่องสถานที่และสิ่งปลูกสร้าง</option>
+                    <option value="อื่น ๆ">อื่น ๆ</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">ผู้ยื่นฎีกา / ตำแหน่ง <span class="req">*</span></label>
+                  <input type="text" id="petApplicant" class="form-control" placeholder="ระบุชื่อ-ยศ หรือตำแหน่ง..." required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">หัวข้อฎีกา <span class="req">*</span></label>
+                <input type="text" id="petTitle" class="form-control" placeholder="ระบุหัวข้อเรื่องที่ต้องการกราบทูล..." required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">รายละเอียดเพิ่มเติม <span class="req">*</span></label>
+                <textarea id="petDetails" class="form-control" placeholder="กรุณากรอกรายละเอียด วัตถุประสงค์ และเหตุผล..." required></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">แนบเอกสาร (ถ้ามี)</label>
+                <div class="file-attach-row">
+                  <label class="btn btn-navy btn-sm" style="cursor:pointer;">
+                    <i class="fas fa-paperclip"></i> เลือกไฟล์
+                    <input type="file" id="petFile" style="display:none;" onchange="handleFileBadge(this, 'petFileName')">
+                  </label>
+                  <span class="file-name-badge" id="petFileName">ไม่มีไฟล์ที่เลือก</span>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="submit" class="btn btn-navy"><i class="fas fa-paper-plane"></i> ยื่นฎีกา</button>
+                <button type="button" class="btn btn-outline-dark" onclick="resetFormWithBadge('petitionForm', 'petFileName')"><i class="fas fa-eraser"></i> ล้างข้อมูล</button>
+              </div>
+            </form>
+          </div>
+
+          <div>
+            <div class="parchment-panel">
+              <h3 class="parchment-heading"><i class="fas fa-list-ul"></i> ประเภทฎีกา</h3>
+              <ul class="guide-list">
+                <li class="guide-item" onclick="selectPetitionCategory('เรื่องราชการทั่วไป')"><i class="fas fa-landmark"></i> เรื่องราชการทั่วไป</li>
+                <li class="guide-item" onclick="selectPetitionCategory('เรื่องบุคลากร')"><i class="fas fa-users"></i> เรื่องบุคลากร</li>
+                <li class="guide-item" onclick="selectPetitionCategory('เรื่องงบประมาณ')"><i class="fas fa-coins"></i> เรื่องงบประมาณ</li>
+                <li class="guide-item" onclick="selectPetitionCategory('เรื่องสถานที่และสิ่งปลูกสร้าง')"><i class="fas fa-torii-gate"></i> เรื่องสถานที่และสิ่งปลูกสร้าง</li>
+                <li class="guide-item" onclick="selectPetitionCategory('อื่น ๆ')"><i class="fas fa-ellipsis-h"></i> อื่น ๆ</li>
+              </ul>
+            </div>
+            <div class="parchment-panel">
+              <h3 class="parchment-heading"><i class="fas fa-clock-rotate-left"></i> ฎีกาที่ยื่นล่าสุด</h3>
+              <div id="recentPetitionsList" class="news-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. RECRUITMENT (รับสมัครบุคลากร) ==================== -->
+    <section id="page-recruitment" class="page-section">
+      <div class="subpage-hero">
+        <div class="subpage-hero-content">
+          <h2>รับสมัครบุคลากร</h2>
+          <p>เปิดรับสมัครและคัดเลือกเจ้าหน้าที่กรมวัง</p>
+        </div>
+      </div>
+      <div class="page-container">
+        <div class="parchment-panel">
+          <div class="toolbar-row">
+            <select id="recruitDivisionFilter" class="form-control" onchange="renderRecruitmentTable()">
+              <option value="all">ตำแหน่งทั้งหมด (ทุกหมวดงาน)</option>
+              <option value="หมวดพิธี">หมวดพิธี</option>
+              <option value="หมวดตำแหน่ง">หมวดตำแหน่ง</option>
+              <option value="หมวดโยธา">หมวดโยธา</option>
+              <option value="หมวดพระคลัง">หมวดพระคลัง</option>
+            </select>
+            <select id="recruitStatusFilter" class="form-control" onchange="renderRecruitmentTable()">
+              <option value="all">สถานะทั้งหมด</option>
+              <option value="เปิดรับสมัคร">เปิดรับสมัคร</option>
+              <option value="ปิดรับสมัคร">ปิดรับสมัคร</option>
+            </select>
+            <input type="text" id="recruitSearchInput" class="form-control" placeholder="ค้นหาตำแหน่ง..." oninput="renderRecruitmentTable()">
+            <button class="btn btn-navy" onclick="renderRecruitmentTable()"><i class="fas fa-search"></i> ค้นหา</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="palace-table">
+              <thead>
+                <tr>
+                  <th>ลำดับ</th>
+                  <th>ตำแหน่ง</th>
+                  <th>หมวดงาน</th>
+                  <th>จำนวนที่รับ</th>
+                  <th>คุณสมบัติ</th>
+                  <th>กำหนดการ</th>
+                  <th>สถานะ</th>
+                  <th>ดำเนินการ</th>
+                </tr>
+              </thead>
+              <tbody id="recruitmentTableBody"></tbody>
+            </table>
+          </div>
+
+          <div style="margin-top:1.1rem; padding-top:0.95rem; border-top:1.5px dashed var(--parchment-border); display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <strong style="color:#162642;"><i class="fas fa-id-card-clip"></i> ตรวจสอบผลการสมัคร:</strong>
+            <input type="text" id="appLookupInput" class="form-control" style="max-width:250px;" placeholder="กรอกรหัสใบสมัคร (เช่น APP-201)">
+            <button type="button" class="btn btn-gold btn-sm" onclick="lookupApplicationStatus()"><i class="fas fa-search"></i> ตรวจสอบสถานะ</button>
+            <span id="appLookupResult" style="font-size:0.86rem; color:var(--ink-muted);"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. PERSONNEL REGISTRY (ทะเบียนบุคลากร) ==================== -->
+    <section id="page-personnel" class="page-section">
+      <div class="subpage-hero">
+        <div class="subpage-hero-content">
+          <h2>ทะเบียนบุคลากร</h2>
+          <p>รายชื่อ ตำแหน่ง ยศ และสถานะการปฏิบัติงาน</p>
+        </div>
+      </div>
+      <div class="page-container">
+        <div class="parchment-panel">
+          <div class="toolbar-row">
+            <input type="text" id="personnelSearchInput" class="form-control" placeholder="ค้นหาชื่อ / ตำแหน่ง / ยศ..." oninput="renderPersonnelTable()">
+            <select id="personnelDivisionFilter" class="form-control" onchange="renderPersonnelTable()">
+              <option value="all">ทุกกรม/หมวด</option>
+              <option value="กรมวัง (ส่วนกลาง)">กรมวัง (ส่วนกลาง)</option>
+              <option value="หมวดพิธี">หมวดพิธี</option>
+              <option value="หมวดตำแหน่ง">หมวดตำแหน่ง</option>
+              <option value="หมวดโยธา">หมวดโยธา</option>
+              <option value="หมวดพระคลัง">หมวดพระคลัง</option>
+            </select>
+            <select id="personnelStatusFilter" class="form-control" onchange="renderPersonnelTable()">
+              <option value="all">ทุกสถานะ</option>
+              <option value="ปฏิบัติงาน">ปฏิบัติงาน</option>
+              <option value="ลาราชการ">ลาราชการ</option>
+              <option value="พ้นหน้าที่">พ้นหน้าที่</option>
+            </select>
+            <button class="btn btn-navy" onclick="renderPersonnelTable()"><i class="fas fa-search"></i> ค้นหา</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="palace-table">
+              <thead>
+                <tr>
+                  <th>ลำดับ</th>
+                  <th>ชื่อ-นามสกุล</th>
+                  <th>ตำแหน่ง</th>
+                  <th>ยศ</th>
+                  <th>กรม/หมวด</th>
+                  <th>สถานะ</th>
+                  <th>ดำเนินการ</th>
+                </tr>
+              </thead>
+              <tbody id="personnelTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. RESIGNATION (แจ้งลาออก / พ้นหน้าที่) ==================== -->
+    <section id="page-resignation" class="page-section">
+      <div class="subpage-hero">
+        <div class="subpage-hero-content">
+          <h2>แจ้งลาออก / พ้นหน้าที่</h2>
+          <p>ยื่นคำร้องลาออก หรือพ้นจากตำแหน่ง</p>
+        </div>
+      </div>
+      <div class="page-container">
+        <div class="split-grid">
+          <div class="parchment-panel">
+            <h3 class="parchment-heading"><i class="fas fa-file-export"></i> แบบฟอร์มแจ้งลาออก / พ้นหน้าที่</h3>
+            <form id="resignationForm" onsubmit="submitResignation(event)">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label">ประเภทคำร้องขอร้อง <span class="req">*</span></label>
+                  <select id="resType" class="form-control" required>
+                    <option value="">กรุณาเลือกประเภท</option>
+                    <option value="ลาออกจากตำแหน่ง">ลาออกจากตำแหน่ง</option>
+                    <option value="พ้นจากหน้าที่โดยเหตุอื่น">พ้นจากหน้าที่โดยเหตุอื่น</option>
+                    <option value="เกษียณอายุราชการ">เกษียณอายุราชการ</option>
+                    <option value="ขอพักราชการชั่วคราว">ขอพักราชการชั่วคราว</option>
+                    <option value="อื่น ๆ">อื่น ๆ</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">ชื่อ-นามสกุลผู้ยื่น <span class="req">*</span></label>
+                  <input type="text" id="resApplicant" list="personnelNamesDatalist" class="form-control" placeholder="ระบุหรือเลือกชื่อจากทะเบียน..." oninput="autoFillResignationFromPersonnel()" required>
+                  <datalist id="personnelNamesDatalist"></datalist>
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label">ตำแหน่ง / หมวดงานปัจจุบัน <span class="req">*</span></label>
+                  <input type="text" id="resPosition" class="form-control" placeholder="เช่น เจ้าหน้าที่ฝ่ายทะเบียน (หมวดตำแหน่ง)" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">วันที่มีผล <span class="req">*</span></label>
+                  <input type="date" id="resDate" class="form-control" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">เหตุผล <span class="req">*</span></label>
+                <textarea id="resReason" class="form-control" placeholder="กรุณาระบุเหตุผล..." required></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">แนบเอกสาร (ถ้ามี)</label>
+                <div class="file-attach-row">
+                  <label class="btn btn-navy btn-sm" style="cursor:pointer;">
+                    <i class="fas fa-paperclip"></i> เลือกไฟล์
+                    <input type="file" id="resFile" style="display:none;" onchange="handleFileBadge(this, 'resFileName')">
+                  </label>
+                  <span class="file-name-badge" id="resFileName">ไม่มีไฟล์ที่เลือก</span>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="submit" class="btn btn-navy"><i class="fas fa-paper-plane"></i> ยื่นคำร้อง</button>
+                <button type="button" class="btn btn-outline-dark" onclick="resetFormWithBadge('resignationForm', 'resFileName')"><i class="fas fa-eraser"></i> ล้างข้อมูล</button>
+              </div>
+            </form>
+          </div>
+
+          <div>
+            <div class="parchment-panel">
+              <h3 class="parchment-heading"><i class="fas fa-list-check"></i> ประเภทคำร้อง</h3>
+              <ul class="guide-list">
+                <li class="guide-item" onclick="selectResType('ลาออกจากตำแหน่ง')"><i class="fas fa-user-minus"></i> ลาออกจากตำแหน่ง</li>
+                <li class="guide-item" onclick="selectResType('พ้นจากหน้าที่โดยเหตุอื่น')"><i class="fas fa-file-circle-exclamation"></i> พ้นจากหน้าที่โดยเหตุอื่น</li>
+                <li class="guide-item" onclick="selectResType('เกษียณอายุราชการ')"><i class="fas fa-award"></i> เกษียณอายุราชการ</li>
+                <li class="guide-item" onclick="selectResType('ขอพักราชการชั่วคราว')"><i class="fas fa-pause-circle"></i> ขอพักราชการชั่วคราว</li>
+                <li class="guide-item" onclick="selectResType('อื่น ๆ')"><i class="fas fa-ellipsis-h"></i> อื่น ๆ</li>
+              </ul>
+            </div>
+            <div class="parchment-panel">
+              <h3 class="parchment-heading"><i class="fas fa-history"></i> คำร้องที่ยื่นล่าสุด</h3>
+              <div id="recentResignationsList" class="news-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. EDICTS & ANNOUNCEMENTS (ราชโองการและประกาศ) ==================== -->
+    <section id="page-edicts" class="page-section">
+      <div class="subpage-hero">
+        <div class="subpage-hero-content">
+          <h2>ราชโองการและประกาศ</h2>
+          <p>ประกาศคำสั่ง ราชโองการ และข่าวสารทางราชการ</p>
+        </div>
+      </div>
+      <div class="page-container">
+        <div class="parchment-panel">
+          <div class="toolbar-row" style="justify-content: space-between;">
+            <div class="subtabs" id="edictTabs" style="margin-bottom:0;">
+              <button class="subtab-btn active" onclick="filterEdicts('ทั้งหมด', this)">ทั้งหมด</button>
+              <button class="subtab-btn" onclick="filterEdicts('ประกาศ', this)">ประกาศ</button>
+              <button class="subtab-btn" onclick="filterEdicts('คำสั่ง', this)">คำสั่ง</button>
+              <button class="subtab-btn" onclick="filterEdicts('ราชโองการ', this)">ราชโองการ</button>
+              <button class="subtab-btn" onclick="filterEdicts('ข่าวสาร', this)">ข่าวสาร</button>
+            </div>
+            <input type="text" id="edictSearchInput" class="form-control" style="max-width:260px;" placeholder="ค้นหาเรื่อง..." oninput="renderEdictsTable()">
+          </div>
+
+          <div class="table-wrap">
+            <table class="palace-table">
+              <thead>
+                <tr>
+                  <th>ลำดับ</th>
+                  <th>ประเภท</th>
+                  <th>เรื่อง</th>
+                  <th>วันที่ประกาศ</th>
+                  <th>ดำเนินการ</th>
+                </tr>
+              </thead>
+              <tbody id="edictsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. VENUE REQUESTS (ขออนุญาตใช้สถานที่) ==================== -->
+    <section id="page-venues" class="page-section">
+      <div class="subpage-hero">
+        <div class="subpage-hero-content">
+          <h2>ขออนุญาตใช้สถานที่</h2>
+          <p>ยื่นคำร้องขอใช้ท้องพระโรง ตำหนัก และพื้นที่ราชการ</p>
+        </div>
+      </div>
+      <div class="page-container">
+        <div class="split-grid">
+          <div class="parchment-panel">
+            <h3 class="parchment-heading"><i class="fas fa-torii-gate"></i> แบบฟอร์มขออนุญาตใช้สถานที่</h3>
+            <form id="venueForm" onsubmit="submitVenueRequest(event)">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label">สถานที่ที่ต้องการใช้ <span class="req">*</span></label>
+                  <select id="venPlace" class="form-control" onchange="renderVenueAvailabilityHint()" required>
+                    <option value="">กรุณาเลือกสถานที่</option>
+                    <option value="ท้องพระโรง">ท้องพระโรง</option>
+                    <option value="ตำหนักใหญ่">ตำหนักใหญ่</option>
+                    <option value="พระที่นั่ง">พระที่นั่ง</option>
+                    <option value="สวนหลวง">สวนหลวง</option>
+                    <option value="พื้นที่อื่น ๆ">พื้นที่อื่น ๆ</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">ผู้ขอใช้สถานที่ / หน่วยงาน <span class="req">*</span></label>
+                  <input type="text" id="venApplicant" class="form-control" placeholder="ระบุชื่อผู้ขอ หรือหมวดงาน..." required>
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label">วันที่ใช้งาน <span class="req">*</span></label>
+                  <input type="date" id="venDate" class="form-control" onchange="renderVenueAvailabilityHint()" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">เวลา <span class="req">*</span></label>
+                  <input type="text" id="venTime" class="form-control" placeholder="เช่น 09.00 - 12.00 น." oninput="renderVenueAvailabilityHint()" required>
+                </div>
+              </div>
+              <div id="venueAvailabilityHint" style="margin-bottom:0.85rem;"></div>
+              <div class="form-group">
+                <label class="form-label">วัตถุประสงค์ <span class="req">*</span></label>
+                <textarea id="venPurpose" class="form-control" placeholder="กรุณาระบุวัตถุประสงค์การจัดงานและจำนวนผู้เข้าร่วม..." required></textarea>
+              </div>
+              <div class="btn-row">
+                <button type="submit" class="btn btn-navy"><i class="fas fa-paper-plane"></i> ยื่นคำร้อง</button>
+                <button type="button" class="btn btn-outline-dark" onclick="document.getElementById('venueForm').reset()"><i class="fas fa-eraser"></i> ล้างข้อมูล</button>
+              </div>
+            </form>
+          </div>
+
+          <div>
+            <div class="parchment-panel">
+              <h3 class="parchment-heading"><i class="fas fa-map-marked-alt"></i> สถานที่ที่ให้ใช้ได้</h3>
+              <ul class="guide-list">
+                <li class="guide-item" onclick="selectVenuePlace('ท้องพระโรง')"><i class="fas fa-crown"></i> ท้องพระโรง (พิธีการสำคัญ / เข้าเฝ้า)</li>
+                <li class="guide-item" onclick="selectVenuePlace('ตำหนักใหญ่')"><i class="fas fa-landmark"></i> ตำหนักใหญ่ (ประชุมขุนนางชั้นผู้ใหญ่)</li>
+                <li class="guide-item" onclick="selectVenuePlace('พระที่นั่ง')"><i class="fas fa-archway"></i> พระที่นั่ง (งานรับรองอาคันตุกะ)</li>
+                <li class="guide-item" onclick="selectVenuePlace('สวนหลวง')"><i class="fas fa-fan"></i> สวนหลวง (งานเลี้ยงน้ำชา / ชมบุปผา)</li>
+                <li class="guide-item" onclick="selectVenuePlace('พื้นที่อื่น ๆ')"><i class="fas fa-compass"></i> พื้นที่อื่น ๆ ภายในเขตพระราชฐาน</li>
+              </ul>
+            </div>
+            <div class="parchment-panel">
+              <h3 class="parchment-heading"><i class="fas fa-calendar-check"></i> ตารางขอใช้สถานที่ล่าสุด</h3>
+              <div id="recentVenuesList" class="news-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. TREASURY (ตรวจสอบพระคลังข้างที่) ==================== -->
+    <section id="page-treasury" class="page-section">
+      <div class="subpage-hero">
+        <div class="subpage-hero-content">
+          <h2>ตรวจสอบพระคลังข้างที่</h2>
+          <p>ตรวจสอบรายรับ รายจ่าย การเบิกจ่าย และงบประมาณราชสำนัก</p>
+        </div>
+      </div>
+      <div class="page-container">
+        <div class="parchment-panel">
+          <div class="subtabs">
+            <button class="subtab-btn active" onclick="switchTreasuryTab('ledger', this)"><i class="fas fa-book-open"></i> รายรับ-รายจ่าย</button>
+            <button class="subtab-btn" onclick="switchTreasuryTab('disburse', this)"><i class="fas fa-hand-holding-usd"></i> เบิกจ่ายเงิน</button>
+            <button class="subtab-btn" onclick="switchTreasuryTab('budget', this)"><i class="fas fa-scale-balanced"></i> งบประมาณคงเหลือ</button>
+          </div>
+
+          <!-- Tab 1: Ledger -->
+          <div id="treasury-tab-ledger">
+            <div class="toolbar-row">
+              <select id="treasuryTypeFilter" class="form-control" style="max-width:190px;" onchange="renderTreasuryLedger()">
+                <option value="all">ช่วงเวลา / ประเภททั้งหมด</option>
+                <option value="รายรับ">เฉพาะรายรับ</option>
+                <option value="รายจ่าย">เฉพาะรายจ่าย</option>
+              </select>
+              <input type="text" id="treasurySearchInput" class="form-control" placeholder="ค้นหารายการ หรือผู้ดำเนินการ..." oninput="renderTreasuryLedger()">
+              <button class="btn btn-navy" onclick="renderTreasuryLedger()"><i class="fas fa-search"></i> ค้นหา</button>
+            </div>
+
+            <div class="treasury-kpi-row" id="treasuryKpiRow"></div>
+
+            <div class="table-wrap">
+              <table class="palace-table">
+                <thead>
+                  <tr>
+                    <th>ลำดับ</th>
+                    <th>วันที่</th>
+                    <th>รายการ</th>
+                    <th>ประเภท</th>
+                    <th>จำนวนเงิน</th>
+                    <th>ผู้เบิก/ผู้ดำเนินการ</th>
+                    <th>สถานะ</th>
+                    <th>ดูรายละเอียด</th>
+                  </tr>
+                </thead>
+                <tbody id="treasuryTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tab 2: Disbursement Request -->
+          <div id="treasury-tab-disburse" style="display:none;">
+            <h3 class="parchment-heading"><i class="fas fa-file-invoice-dollar"></i> ยื่นคำขอเบิกจ่ายจากพระคลังข้างที่</h3>
+            <div id="disburseBalanceBanner" style="margin-bottom:0.9rem;"></div>
+            <form id="disburseForm" onsubmit="submitDisbursement(event)">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label">ผู้ขอเบิก / เจ้าหน้าที่ <span class="req">*</span></label>
+                  <input type="text" id="disbApplicant" class="form-control" placeholder="ระบุชื่อ-ตำแหน่ง..." required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">หมวดงานที่ขอเบิก <span class="req">*</span></label>
+                  <select id="disbDivision" class="form-control" onchange="renderDisburseBalanceBanner()" required>
+                    <option value="หมวดพิธี">หมวดพิธี</option>
+                    <option value="หมวดตำแหน่ง">หมวดตำแหน่ง</option>
+                    <option value="หมวดโยธา">หมวดโยธา</option>
+                    <option value="หมวดพระคลัง">หมวดพระคลัง</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label">รายการที่ขอเบิก <span class="req">*</span></label>
+                  <input type="text" id="disbTitle" class="form-control" placeholder="เช่น ค่าเครื่องบวงสรวงและดอกไม้พระราชพิธี" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">จำนวนเงิน (ตำลึง) <span class="req">*</span></label>
+                  <input type="number" id="disbAmount" class="form-control" min="1" placeholder="ระบุจำนวนตำลึง" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">รายละเอียดการใช้จ่าย <span class="req">*</span></label>
+                <textarea id="disbNote" class="form-control" placeholder="ระบุรายละเอียดและเหตุผลความจำเป็น..." required></textarea>
+              </div>
+              <button type="submit" class="btn btn-navy"><i class="fas fa-paper-plane"></i> ส่งคำขอเบิกจ่าย</button>
+            </form>
+          </div>
+
+          <!-- Tab 3: Budget Breakdown -->
+          <div id="treasury-tab-budget" style="display:none;">
+            <h3 class="parchment-heading"><i class="fas fa-coins"></i> งบประมาณจัดสรรตามหมวดงาน</h3>
+            <div id="treasuryBudgetBreakdown"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 9. DIVISIONS (หมวดงานภายในกรมวัง) ==================== -->
+    <section id="page-divisions" class="page-section">
+      <div class="subpage-hero">
+        <div class="subpage-hero-content">
+          <h2 id="divisionsPageTitle">หน่วยงานและหมวดงานหลัก</h2>
+          <p id="divisionsPageSub">โครงสร้างการบังคับบัญชาและภารกิจของสำนักพระราชวัง</p>
+        </div>
+      </div>
+      <div class="page-container">
+        <div id="divisionsAdminBar" style="display:none; margin-bottom:1.1rem;" class="parchment-panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <strong style="color:#162642; font-size:0.98rem;"><i class="fas fa-wrench"></i> แผงจัดการหน่วยงานและโครงสร้างองค์กร</strong>
+              <div style="font-size:0.8rem; color:var(--ink-muted);">สามารถเพิ่ม ลบ แก้ไข หรือจัดลำดับหน่วยงาน คณะผู้บริหาร และชื่อองค์กรได้ทันที</div>
+            </div>
+            <div class="btn-row" style="margin-top:0;">
+              <button class="btn btn-navy btn-sm" onclick="openEditDivisionModal(null)"><i class="fas fa-plus"></i> เพิ่มหน่วยงานใหม่</button>
+              <button class="btn btn-gold btn-sm" onclick="openEditLeaderModal(-1)"><i class="fas fa-user-plus"></i> เพิ่มผู้บริหาร</button>
+              <button class="btn btn-outline-dark btn-sm" onclick="openEditOrgHeaderModal()"><i class="fas fa-pen"></i> แก้ไขชื่อองค์กร</button>
+            </div>
+          </div>
+        </div>
+        <div class="imperial-panel" style="margin-bottom:1.25rem;">
+          <h3 class="panel-heading"><i class="fas fa-crown"></i> <span id="divisionsLeadershipHeading">คณะผู้บริหารสำนักพระราชวัง (กรมวัง)</span></h3>
+          <div class="kpi-grid-2x2" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));" id="divisionsLeadersGrid"></div>
+        </div>
+        <div class="divisions-grid" id="divisionsCardsGrid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 10. CALENDAR (ปฏิทินพระราชพิธี) ==================== -->
+    <section id="page-calendar" class="page-section">
+      <div class="subpage-hero">
+        <div class="subpage-hero-content">
+          <h2>ปฏิทินพระราชพิธีและกิจกรรม</h2>
+          <p>กำหนดการพระราชพิธี ประชุมขุนนาง และกิจกรรมสำคัญในราชสำนัก</p>
+        </div>
+      </div>
+      <div class="page-container">
+        <div class="parchment-panel">
+          <div class="parchment-heading">
+            <span><i class="fas fa-calendar-alt"></i> กำหนดการทั้งหมด</span>
+          </div>
+          <div id="calendarListContainer" class="news-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 11. REPORTS & STATS (รายงานและสถิติ) ==================== -->
+    <section id="page-reports" class="page-section">
+      <div class="subpage-hero">
+        <div class="subpage-hero-content">
+          <h2>รายงานและสถิติราชสำนัก</h2>
+          <p>สรุปผลการดำเนินงานคำร้อง กำลังพล และพระคลังข้างที่แบบเรียลไทม์</p>
+        </div>
+      </div>
+      <div class="page-container">
+        <div class="divisions-grid" id="reportsCardsGrid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 12. ADMIN SYSTEM (จัดการระบบ) ==================== -->
+    <section id="page-admin" class="page-section">
+      <div class="subpage-hero">
+        <div class="subpage-hero-content">
+          <h2>ระบบจัดการสำนักพระราชวัง</h2>
+          <p>สำหรับเจ้ากรมวังและผู้ได้รับมอบหมายสิทธิ์บริหารราชการ</p>
+        </div>
+      </div>
+      <div class="page-container">
+        <div id="adminLockBox" class="parchment-panel" style="max-width: 480px; margin: 1.5rem auto; text-align:center;">
+          <img src="assets/palace-emblem.jpg" alt="ตราประทับกรมวัง" style="width:78px; height:78px; border-radius:50%; border:2px solid var(--gold-main); margin-bottom:0.75rem;">
+          <h3 style="font-family:'Maitree',serif; color:#162642; margin-bottom:0.4rem;">ยืนยันสิทธิ์ผู้ดูแลระบบกรมวัง</h3>
+          <p style="font-size:0.88rem; color:var(--ink-muted); margin-bottom:1rem;">
+            กรุณากรอกรหัสผ่านผู้ดูแลระบบเพื่อเข้าถึงศูนย์บัญชาการและแก้ไขข้อมูล
+          </p>
+          <div class="form-group">
+            <input type="password" id="adminPassInput" class="form-control" placeholder="กรอกรหัสผ่าน" autocomplete="off" onkeydown="if(event.key==='Enter') unlockAdmin()">
+          </div>
+          <div class="btn-row" style="justify-content:center;">
+            <button class="btn btn-navy" onclick="unlockAdmin()"><i class="fas fa-key"></i> เข้าสู่ระบบจัดการ</button>
+          </div>
+        </div>
+
+        <div id="adminDashboardBox" style="display:none;">
+          <div class="parchment-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:1rem;">
+              <div>
+                <h3 style="font-family:'Maitree',serif; color:#162642;">
+                  <i class="fas fa-shield-halved"></i> ศูนย์บัญชาการระบบกรมวัง
+                  <span id="adminRoleBadge" class="status-pill pill-amber" style="margin-left:6px;"></span>
+                </h3>
+                <span style="font-size:0.82rem; color:var(--ink-muted);">จัดการและแก้ไขข้อมูลทุกส่วนของระบบสำนักพระราชวัง</span>
+              </div>
+              <button class="btn btn-crimson btn-sm" onclick="lockAdmin()"><i class="fas fa-lock"></i> ออกจากโหมดผู้ดูแล</button>
+            </div>
+
+            <div class="subtabs" id="adminSubtabs">
+              <button class="subtab-btn active" data-perm="petitions" onclick="switchAdminTab('petitions', this)">พิจารณาฎีกา</button>
+              <button class="subtab-btn" data-perm="venues" onclick="switchAdminTab('venues', this)">คำร้องใช้สถานที่</button>
+              <button class="subtab-btn" data-perm="recruitment" onclick="switchAdminTab('recruitment', this)">รับสมัคร & ใบสมัคร</button>
+              <button class="subtab-btn" data-perm="personnel" onclick="switchAdminTab('personnel', this)">จัดการบุคลากร</button>
+              <button class="subtab-btn" data-perm="resignations" onclick="switchAdminTab('resignations', this)">แจ้งลาออก</button>
+              <button class="subtab-btn" data-perm="edicts" onclick="switchAdminTab('edicts', this)">ราชโองการ & ปฏิทิน</button>
+              <button class="subtab-btn" data-perm="treasury" onclick="switchAdminTab('treasury', this)">พระคลังข้างที่</button>
+              <button class="subtab-btn" data-perm="divisions" onclick="switchAdminTab('divisions', this)"><i class="fas fa-sitemap"></i> จัดการหน่วยงาน</button>
+              <button class="subtab-btn" data-super-only="1" onclick="switchAdminTab('settings', this)"><i class="fas fa-sliders"></i> ตั้งค่าเว็บ</button>
+              <button class="subtab-btn" data-super-only="1" onclick="switchAdminTab('security', this)"><i class="fas fa-user-shield"></i> สิทธิ์ & รหัสผู้ดูแล</button>
+              <button class="subtab-btn" data-perm="petitions" onclick="switchAdminTab('logs', this)"><i class="fas fa-clock-rotate-left"></i> ประวัติระบบ</button>
+              <button class="subtab-btn" data-perm="sync" onclick="switchAdminTab('sync', this)"><i class="fas fa-database"></i> ซิงค์ & สำรองข้อมูล</button>
+            </div>
+
+            <div id="adminTabContent"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <strong id="footerTitleText">กรมวัง สำนักพระราชวัง — Royal Palace Administration Portal</strong> &bull;
+    <span id="footerSubText">ราชสำนักมั่นคง บริหารเป็นระบบ ใต้พระบารมี</span>
+  </footer>
+
+  <!-- Global Reusable Modal -->
+  <div class="modal-backdrop" id="globalModal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle">รายละเอียด</h3>
+        <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
